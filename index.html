@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>살롱 고객관리</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f9f8f6;--surface:#fff;--border:#e8e4de;--text:#1a1a1a;--text2:#666;--text3:#999;
+  --accent:#2d6a4f;--accent-light:#e8f5ee;--accent2:#f4a261;--danger:#e63946;
+  --radius:10px;--radius-sm:6px;--shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;}
+
+/* ── ONBOARDING ── */
+#onboarding{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem;}
+.ob-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem 2rem;width:100%;max-width:380px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+.ob-logo{font-size:32px;margin-bottom:0.5rem;}
+.ob-title{font-size:22px;font-weight:700;margin-bottom:0.5rem;color:var(--text);}
+.ob-sub{font-size:13px;color:var(--text2);margin-bottom:2rem;line-height:1.6;}
+.ob-label{font-size:12px;font-weight:500;color:var(--text2);text-align:left;margin-bottom:6px;display:block;}
+.ob-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;transition:border-color 0.15s;}
+.ob-input:focus{border-color:var(--accent);}
+.ob-btn{width:100%;margin-top:1rem;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity 0.15s;}
+.ob-btn:hover{opacity:0.88;}
+
+/* ── LAYOUT ── */
+#app{display:none;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100;}
+.logo{font-size:16px;font-weight:700;color:var(--accent);}
+.logo span{color:var(--text2);font-weight:400;font-size:13px;margin-left:4px;}
+.header-right{display:flex;gap:8px;align-items:center;}
+.btn-sm{padding:5px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit;}
+.btn-sm:hover{background:var(--bg);}
+.btn-sm.danger{border-color:#fecaca;color:var(--danger);}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;padding:0 0.5rem;}
+.tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--text3);border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.15s;font-family:inherit;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.content{padding:1rem;max-width:800px;margin:0 auto;}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:0.75rem;box-shadow:var(--shadow);}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem;}
+.card-name{font-weight:700;font-size:15px;}
+.card-meta{font-size:12px;color:var(--text3);}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;}
+.badge-green{background:var(--accent-light);color:var(--accent);}
+.badge-orange{background:#fff3e0;color:#e65100;}
+.badge-gray{background:#f0f0f0;color:var(--text2);}
+
+/* ── FORM ── */
+.form-group{margin-bottom:0.85rem;}
+.form-label{font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:4px;}
+.form-input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);outline:none;}
+.form-input:focus{border-color:var(--accent);}
+select.form-input{cursor:pointer;}
+textarea.form-input{resize:vertical;min-height:70px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all 0.15s;}
+.btn:hover{background:var(--bg);}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-primary:hover{opacity:0.88;background:var(--accent);}
+.btn-danger{color:var(--danger);border-color:#fecaca;}
+.btn-row{display:flex;gap:8px;margin-top:1rem;}
+.btn-full{width:100%;}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:flex-end;justify-content:center;padding:0;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:16px 16px 0 0;width:100%;max-width:500px;padding:1.25rem 1.25rem 2rem;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);line-height:1;}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center;}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:4px;}
+.stat-val{font-size:20px;font-weight:700;color:var(--accent);}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;padding:8px 10px;background:var(--bg);color:var(--text2);font-weight:500;border-bottom:1px solid var(--border);}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--bg);}
+
+/* ── HISTORY ── */
+.hist-item{padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.hist-item:last-child{border-bottom:none;}
+.hist-date{color:var(--text3);font-size:11px;}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);}
+.empty-icon{font-size:36px;margin-bottom:0.75rem;}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:1.5rem;right:1.5rem;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(45,106,79,0.35);z-index:99;transition:transform 0.15s;}
+.fab:hover{transform:scale(1.08);}
+
+/* ── WEEK CALENDAR ── */
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;}
+.week-label{font-size:14px;font-weight:700;}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:1rem;}
+.day-cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:12px;gap:2px;}
+.day-cell.today{border-color:var(--accent);background:var(--accent-light);}
+.day-cell.selected{background:var(--accent);color:#fff;border-color:var(--accent);}
+.day-cell .dot{width:5px;height:5px;border-radius:50%;background:var(--accent2);}
+.day-cell.selected .dot{background:#fff;}
+.day-name{font-size:10px;color:var(--text3);}
+.day-cell.selected .day-name{color:rgba(255,255,255,0.8);}
+
+/* ── EXPENSE CATS ── */
+.exp-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;}
+.exp-cat{padding:4px 12px;border-radius:20px;border:1px solid var(--border);font-size:12px;cursor:pointer;background:var(--surface);}
+.exp-cat.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-size:13px;font-weight:700;color:var(--text2);margin:1.25rem 0 0.5rem;text-transform:uppercase;letter-spacing:0.04em;}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="ob-card">
+    <div class="ob-logo">✂️</div>
+    <div class="ob-title">살롱 고객관리</div>
+    <div class="ob-sub">예약, 고객카드, 매출, 비용처리까지<br>내 살롱에 맞게 바로 시작하세요</div>
+    <label class="ob-label">살롱 이름을 입력해주세요</label>
+    <input class="ob-input" id="ob-name" placeholder="예: HEOZ, 미미헤어, 올리브살롱..." maxlength="20">
+    <button class="ob-btn" onclick="startApp()">시작하기 →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="header">
+    <div class="logo" id="app-logo">살롱 <span>고객관리</span></div>
+    <div class="header-right">
+      <button class="btn-sm" onclick="exportCSV()">📊 엑셀</button>
+      <button class="btn-sm danger" onclick="resetApp()">초기화</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('customers',this)">👤 고객</button>
+    <button class="tab" onclick="showTab('reservations',this)">📅 예약</button>
+    <button class="tab" onclick="showTab('sales',this)">💰 매출</button>
+    <button class="tab" onclick="showTab('expenses',this)">🧾 비용처리</button>
+    <button class="tab" onclick="showTab('settle',this)">✂️ 정산</button>
+  </div>
+
+  <!-- CUSTOMERS TAB -->
+  <div id="tab-customers" class="content">
+    <div id="customers-list"></div>
+  </div>
+
+  <!-- RESERVATIONS TAB -->
+  <div id="tab-reservations" class="content hidden">
+    <div class="week-nav">
+      <button class="btn" onclick="moveWeek(-1)">◀</button>
+      <span class="week-label" id="week-label"></span>
+      <button class="btn" onclick="moveWeek(1)">▶</button>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+    <div id="resv-day-list"></div>
+  </div>
+
+  <!-- SALES TAB -->
+  <div id="tab-sales" class="content hidden">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:1rem;">
+      <input type="month" class="form-input" id="sales-month" style="flex:1;" onchange="renderSales()">
+    </div>
+    <div class="stats-grid" id="sales-stats"></div>
+    <div id="sales-list"></div>
+  </div>
+
+  <!-- EXPENSES TAB -->
+  <div id="tab-expenses" class="content hidden">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:0.75rem;">
+      <input type="month" class="form-input" id="exp-month" style="flex:1;" onchange="renderExpenses()">
+    </div>
+    <div class="exp-cats" id="exp-cat-filter"></div>
+    <div id="expenses-list"></div>
+  </div>
+
+  <!-- SETTLE TAB -->
+  <div id="tab-settle" class="content hidden">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:1rem;">
+      <input type="month" class="form-input" id="settle-month" style="flex:1;" onchange="renderSettle()">
+    </div>
+    <div id="settle-content"></div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" onclick="openFab()">+</button>
+
+<!-- MODAL: 고객 추가/편집 -->
+<div class="overlay" id="customerOverlay" onclick="closeOnBg(event,'customerOverlay')">
+  <div class="modal">
+    <div class="modal-title">고객 등록 <button class="modal-close" onclick="closeModal('customerOverlay')">×</button></div>
+    <div class="form-group"><label class="form-label">이름 *</label><input class="form-input" id="c_name" placeholder="고객 이름"></div>
+    <div class="form-group"><label class="form-label">연락처</label><input class="form-input" id="c_phone" placeholder="010-0000-0000"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">등급</label>
+        <select class="form-input" id="c_grade"><option>일반</option><option>VIP</option><option>VVIP</option></select></div>
+      <div class="form-group"><label class="form-label">유입경로</label>
+        <select class="form-input" id="c_source"><option>네이버</option><option>인스타</option><option>지인소개</option><option>재방문</option><option>기타</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">메모</label><textarea class="form-input" id="c_memo" placeholder="특이사항, 선호 스타일 등"></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-primary btn-full" onclick="saveCustomer()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 고객 상세 -->
+<div class="overlay" id="customerDetailOverlay" onclick="closeOnBg(event,'customerDetailOverlay')">
+  <div class="modal">
+    <div class="modal-title" id="detail-name">고객 상세 <button class="modal-close" onclick="closeModal('customerDetailOverlay')">×</button></div>
+    <div id="detail-info"></div>
+    <div class="sec-title">시술 내역</div>
+    <div id="detail-history"></div>
+    <div class="btn-row" style="margin-top:1rem;">
+      <button class="btn btn-primary" onclick="openAddHistory()">+ 시술 추가</button>
+      <button class="btn btn-danger" onclick="deleteCustomer()">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 시술 추가 -->
+<div class="overlay" id="historyOverlay" onclick="closeOnBg(event,'historyOverlay')">
+  <div class="modal">
+    <div class="modal-title">시술 기록 추가 <button class="modal-close" onclick="closeModal('historyOverlay')">×</button></div>
+    <div class="form-group"><label class="form-label">날짜 *</label><input type="date" class="form-input" id="h_date"></div>
+    <div class="form-group"><label class="form-label">시술 내용 *</label><input class="form-input" id="h_service" placeholder="예: 커트, 염색, 펌"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">금액</label><input type="number" class="form-input" id="h_price" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">결제방법</label>
+        <select class="form-input" id="h_pay"><option>카드</option><option>현금</option><option>계좌이체</option><option>무료</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">담당 디자이너</label><input class="form-input" id="h_designer" placeholder="디자이너 이름"></div>
+    <div class="form-group"><label class="form-label">메모</label><textarea class="form-input" id="h_memo" placeholder="특이사항"></textarea></div>
+    <div class="btn-row"><button class="btn btn-primary btn-full" onclick="saveHistory()">저장</button></div>
+  </div>
+</div>
+
+<!-- MODAL: 예약 추가 -->
+<div class="overlay" id="resvOverlay" onclick="closeOnBg(event,'resvOverlay')">
+  <div class="modal">
+    <div class="modal-title">예약 추가 <button class="modal-close" onclick="closeModal('resvOverlay')">×</button></div>
+    <div class="form-group"><label class="form-label">날짜 *</label><input type="date" class="form-input" id="r_date"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">시간</label><input type="time" class="form-input" id="r_time"></div>
+      <div class="form-group"><label class="form-label">고객 이름 *</label><input class="form-input" id="r_name" placeholder="이름 입력"></div>
+    </div>
+    <div class="form-group"><label class="form-label">시술 내용</label><input class="form-input" id="r_service" placeholder="커트, 염색..."></div>
+    <div class="form-group"><label class="form-label">연락처</label><input class="form-input" id="r_phone" placeholder="010-0000-0000"></div>
+    <div class="form-group"><label class="form-label">유입경로</label>
+      <select class="form-input" id="r_source"><option>네이버</option><option>전화</option><option>문자</option><option>직접방문</option><option>기타</option></select></div>
+    <div class="form-group"><label class="form-label">메모</label><textarea class="form-input" id="r_memo"></textarea></div>
+    <div class="btn-row"><button class="btn btn-primary btn-full" onclick="saveResv()">저장</button></div>
+  </div>
+</div>
+
+<!-- MODAL: 지출 추가 -->
+<div class="overlay" id="expenseOverlay" onclick="closeOnBg(event,'expenseOverlay')">
+  <div class="modal">
+    <div class="modal-title">지출 추가 <button class="modal-close" onclick="closeModal('expenseOverlay')">×</button></div>
+    <div class="form-group"><label class="form-label">날짜 *</label><input type="date" class="form-input" id="e_date"></div>
+    <div class="form-group"><label class="form-label">항목 *</label>
+      <select class="form-input" id="e_category">
+        <option>재료비</option><option>임대료</option><option>관리비</option><option>소모품</option>
+        <option>장비구입</option><option>광고비</option><option>교통비</option><option>식대</option><option>기타</option>
+      </select></div>
+    <div class="form-group"><label class="form-label">내용</label><input class="form-input" id="e_desc" placeholder="상세 내용"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">금액 *</label><input type="number" class="form-input" id="e_amount" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">결제수단</label>
+        <select class="form-input" id="e_pay"><option>카드</option><option>현금</option><option>계좌이체</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">증빙</label>
+      <select class="form-input" id="e_proof">
+        <option>세금계산서</option><option>현금영수증</option><option>카드영수증</option><option>영수증만</option><option>없음</option>
+      </select></div>
+    <div class="btn-row"><button class="btn btn-primary btn-full" onclick="saveExpense()">저장</button></div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let salonName='', customers=[], reservations=[], expenses=[], selectedDate='', viewingCustId=null;
+const DAYS=['일','월','화','수','목','금','토'];
+let weekOffset=0, activeExpCat='전체';
+
+function load(){
+  salonName=localStorage.getItem('salon_name')||'';
+  customers=JSON.parse(localStorage.getItem('salon_customers')||'[]');
+  reservations=JSON.parse(localStorage.getItem('salon_reservations')||'[]');
+  expenses=JSON.parse(localStorage.getItem('salon_expenses')||'[]');
+}
+function save(){
+  localStorage.setItem('salon_customers',JSON.stringify(customers));
+  localStorage.setItem('salon_reservations',JSON.stringify(reservations));
+  localStorage.setItem('salon_expenses',JSON.stringify(expenses));
+}
+function fmt(n){return Number(n).toLocaleString()+'원';}
+function today(){return new Date().toISOString().slice(0,10);}
+function thisMonth(){return new Date().toISOString().slice(0,7);}
+
+// ── ONBOARDING ──
+function startApp(){
+  const n=document.getElementById('ob-name').value.trim();
+  if(!n){document.getElementById('ob-name').focus();return;}
+  salonName=n;
+  localStorage.setItem('salon_name',n);
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('app-logo').innerHTML=`<b>${n}</b> <span>고객관리</span>`;
+  document.title=n+' 고객관리';
+  initMonths(); renderCustomers(); renderWeek();
+}
+function initMonths(){
+  const m=thisMonth();
+  document.getElementById('sales-month').value=m;
+  document.getElementById('exp-month').value=m;
+  document.getElementById('settle-month').value=m;
+}
+
+// ── TABS ──
+function showTab(name,el){
+  document.querySelectorAll('[id^=tab-]').forEach(t=>t.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
+  el.classList.add('active');
+  if(name==='sales') renderSales();
+  if(name==='expenses') renderExpenses();
+  if(name==='settle') renderSettle();
+  if(name==='reservations') renderWeek();
+}
+
+// ── FAB ──
+function openFab(){
+  const active=document.querySelector('.tab.active').textContent.trim();
+  if(active.includes('고객')) openModal('customerOverlay');
+  else if(active.includes('예약')){document.getElementById('r_date').value=selectedDate||today();openModal('resvOverlay');}
+  else if(active.includes('매출')) openAddSaleHistory();
+  else if(active.includes('비용')) {document.getElementById('e_date').value=today();openModal('expenseOverlay');}
+  else openModal('customerOverlay');
+}
+
+// ── CUSTOMERS ──
+function renderCustomers(){
+  const el=document.getElementById('customers-list');
+  if(!customers.length){el.innerHTML='<div class="empty"><div class="empty-icon">👤</div>등록된 고객이 없어요<br><small>+ 버튼으로 추가해보세요</small></div>';return;}
+  el.innerHTML=customers.map(c=>{
+    const visits=(c.history||[]).length;
+    const last=visits?c.history[visits-1].date:'방문 없음';
+    return `<div class="card" onclick="openCustomerDetail('${c.id}')">
+      <div class="card-header">
+        <div><div class="card-name">${c.name}</div><div class="card-meta">${c.phone||'연락처 없음'} · ${c.source||''}</div></div>
+        <span class="badge ${c.grade==='VIP'?'badge-orange':c.grade==='VVIP'?'badge-green':'badge-gray'}">${c.grade||'일반'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);">방문 ${visits}회 · 최근 ${last}</div>
+    </div>`;
+  }).join('');
+}
+function saveCustomer(){
+  const name=document.getElementById('c_name').value.trim();
+  if(!name){alert('이름을 입력해주세요');return;}
+  const c={id:Date.now().toString(),name,phone:document.getElementById('c_phone').value.trim(),
+    grade:document.getElementById('c_grade').value,source:document.getElementById('c_source').value,
+    memo:document.getElementById('c_memo').value.trim(),history:[],createdAt:new Date().toISOString()};
+  customers.unshift(c); save(); closeModal('customerOverlay'); renderCustomers();
+  ['c_name','c_phone','c_memo'].forEach(id=>document.getElementById(id).value='');
+}
+function openCustomerDetail(id){
+  viewingCustId=id;
+  const c=customers.find(x=>x.id===id); if(!c)return;
+  document.getElementById('detail-name').innerHTML=`${c.name} <button class="modal-close" onclick="closeModal('customerDetailOverlay')">×</button>`;
+  document.getElementById('detail-info').innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0.75rem;">
+      <span class="badge ${c.grade==='VIP'?'badge-orange':c.grade==='VVIP'?'badge-green':'badge-gray'}">${c.grade||'일반'}</span>
+      <span class="badge badge-gray">${c.phone||'연락처 없음'}</span>
+      <span class="badge badge-gray">${c.source||''}</span>
+    </div>
+    ${c.memo?`<div style="font-size:13px;color:var(--text2);margin-bottom:0.5rem;">${c.memo}</div>`:''}`;
+  const hist=c.history||[];
+  document.getElementById('detail-history').innerHTML=hist.length
+    ?hist.slice().reverse().map(h=>`<div class="hist-item"><div style="display:flex;justify-content:space-between;"><span>${h.service}</span><span style="font-weight:500;">${fmt(h.price||0)}</span></div><div class="hist-date">${h.date} · ${h.pay||''} ${h.designer?'· '+h.designer:''}</div></div>`).join('')
+    :'<div style="color:var(--text3);font-size:13px;padding:0.5rem 0;">시술 내역이 없어요</div>';
+  openModal('customerDetailOverlay');
+}
+function deleteCustomer(){
+  if(!confirm('고객을 삭제할까요?'))return;
+  customers=customers.filter(c=>c.id!==viewingCustId); save(); closeModal('customerDetailOverlay'); renderCustomers();
+}
+function openAddHistory(){
+  document.getElementById('h_date').value=today();
+  ['h_service','h_price','h_designer','h_memo'].forEach(id=>document.getElementById(id).value='');
+  closeModal('customerDetailOverlay'); openModal('historyOverlay');
+}
+function saveHistory(){
+  const service=document.getElementById('h_service').value.trim();
+  if(!service){alert('시술 내용을 입력해주세요');return;}
+  const c=customers.find(x=>x.id===viewingCustId); if(!c)return;
+  if(!c.history)c.history=[];
+  c.history.push({date:document.getElementById('h_date').value,service,
+    price:Number(document.getElementById('h_price').value)||0,
+    pay:document.getElementById('h_pay').value,
+    designer:document.getElementById('h_designer').value.trim(),
+    memo:document.getElementById('h_memo').value.trim()});
+  save(); closeModal('historyOverlay'); openCustomerDetail(viewingCustId);
+}
+
+// ── RESERVATIONS ──
+function renderWeek(){
+  const now=new Date(); now.setDate(now.getDate()+weekOffset*7);
+  const dow=now.getDay(); const monday=new Date(now); monday.setDate(now.getDate()-dow);
+  const dates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d;});
+  document.getElementById('week-label').textContent=`${dates[0].getMonth()+1}월 ${dates[0].getDate()}일 ~ ${dates[6].getMonth()+1}월 ${dates[6].getDate()}일`;
+  const todayStr=today();
+  if(!selectedDate) selectedDate=todayStr;
+  document.getElementById('week-grid').innerHTML=dates.map(d=>{
+    const ds=d.toISOString().slice(0,10);
+    const hasResv=reservations.some(r=>r.date===ds);
+    const isSel=ds===selectedDate, isToday=ds===todayStr;
+    return `<div class="day-cell ${isToday&&!isSel?'today':''} ${isSel?'selected':''}" onclick="selectDay('${ds}')">
+      <span class="day-name">${DAYS[d.getDay()]}</span>
+      <span>${d.getDate()}</span>
+      ${hasResv?'<span class="dot"></span>':''}
+    </div>`;
+  }).join('');
+  renderDayResvs();
+}
+function selectDay(ds){selectedDate=ds;renderWeek();}
+function moveWeek(d){weekOffset+=d;renderWeek();}
+function renderDayResvs(){
+  const list=reservations.filter(r=>r.date===selectedDate).sort((a,b)=>a.time>b.time?1:-1);
+  const el=document.getElementById('resv-day-list');
+  if(!list.length){el.innerHTML=`<div class="empty" style="padding:1.5rem;"><div class="empty-icon">📅</div>${selectedDate} 예약 없음</div>`;return;}
+  el.innerHTML=`<div class="sec-title">${selectedDate} 예약 (${list.length}건)</div>`+list.map(r=>`
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-name">${r.time||''} ${r.name}</div><div class="card-meta">${r.service||''} · ${r.phone||''}</div></div>
+        <button class="btn btn-danger" onclick="deleteResv('${r.id}')">삭제</button>
+      </div>
+      ${r.memo?`<div style="font-size:12px;color:var(--text3);">${r.memo}</div>`:''}
+    </div>`).join('');
+}
+function saveResv(){
+  const name=document.getElementById('r_name').value.trim();
+  if(!name){alert('고객 이름을 입력해주세요');return;}
+  reservations.push({id:Date.now().toString(),date:document.getElementById('r_date').value,
+    time:document.getElementById('r_time').value,name,service:document.getElementById('r_service').value.trim(),
+    phone:document.getElementById('r_phone').value.trim(),source:document.getElementById('r_source').value,
+    memo:document.getElementById('r_memo').value.trim()});
+  save(); closeModal('resvOverlay'); renderWeek();
+}
+function deleteResv(id){
+  if(!confirm('예약을 삭제할까요?'))return;
+  reservations=reservations.filter(r=>r.id!==id); save(); renderWeek();
+}
+
+// ── SALES ──
+function renderSales(){
+  const month=document.getElementById('sales-month').value;
+  const records=[];
+  customers.forEach(c=>(c.history||[]).forEach(h=>{if(h.date&&h.date.startsWith(month))records.push({...h,customerName:c.name});}));
+  records.sort((a,b)=>b.date>a.date?1:-1);
+  const total=records.reduce((s,r)=>s+(r.pay==='무료'?0:(r.price||0)),0);
+  const card=records.filter(r=>r.pay==='카드').reduce((s,r)=>s+(r.price||0),0);
+  const cash=records.filter(r=>r.pay==='현금').reduce((s,r)=>s+(r.price||0),0);
+  const transfer=records.filter(r=>r.pay==='계좌이체').reduce((s,r)=>s+(r.price||0),0);
+  document.getElementById('sales-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">총 매출</div><div class="stat-val">${fmt(total)}</div></div>
+    <div class="stat-card"><div class="stat-label">카드</div><div class="stat-val" style="color:#185FA5;">${fmt(card)}</div></div>
+    <div class="stat-card"><div class="stat-label">현금</div><div class="stat-val" style="color:#854F0B;">${fmt(cash)}</div></div>
+    <div class="stat-card"><div class="stat-label">계좌이체</div><div class="stat-val" style="color:#5F5E5A;">${fmt(transfer)}</div></div>`;
+  document.getElementById('sales-list').innerHTML=records.length
+    ?`<table class="tbl"><thead><tr><th>날짜</th><th>고객</th><th>시술</th><th>금액</th><th>결제</th></tr></thead><tbody>${
+      records.map(r=>`<tr><td>${r.date}</td><td>${r.customerName}</td><td>${r.service}</td><td style="font-weight:500;">${r.pay==='무료'?'무료':fmt(r.price||0)}</td><td>${r.pay||''}</td></tr>`).join('')
+    }</tbody></table>`
+    :'<div class="empty"><div class="empty-icon">💰</div>이번 달 매출 내역이 없어요</div>';
+}
+function openAddSaleHistory(){
+  openModal('customerOverlay');
+}
+
+// ── EXPENSES ──
+const EXP_CATS=['전체','재료비','임대료','관리비','소모품','장비구입','광고비','교통비','식대','기타'];
+function renderExpenses(){
+  const month=document.getElementById('exp-month').value;
+  document.getElementById('exp-cat-filter').innerHTML=EXP_CATS.map(c=>`<span class="exp-cat ${activeExpCat===c?'active':''}" onclick="setExpCat('${c}')">${c}</span>`).join('');
+  let list=expenses.filter(e=>e.date&&e.date.startsWith(month));
+  if(activeExpCat!=='전체') list=list.filter(e=>e.category===activeExpCat);
+  list.sort((a,b)=>b.date>a.date?1:-1);
+  const total=list.reduce((s,e)=>s+(e.amount||0),0);
+  document.getElementById('expenses-list').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <span style="font-size:13px;color:var(--text2);">총 ${list.length}건</span>
+      <span style="font-weight:700;color:var(--danger);">${fmt(total)}</span>
+    </div>`+
+    (list.length?list.map(e=>`<div class="card">
+      <div class="card-header">
+        <div><div class="card-name">${e.category} ${e.desc?'· '+e.desc:''}</div><div class="card-meta">${e.date} · ${e.pay} · ${e.proof}</div></div>
+        <div style="text-align:right;"><div style="font-weight:700;color:var(--danger);">${fmt(e.amount)}</div>
+        <button class="btn-sm danger" onclick="deleteExpense('${e.id}')">삭제</button></div>
+      </div></div>`).join('')
+    :'<div class="empty"><div class="empty-icon">🧾</div>지출 내역이 없어요</div>');
+}
+function setExpCat(c){activeExpCat=c;renderExpenses();}
+function saveExpense(){
+  const amount=Number(document.getElementById('e_amount').value);
+  if(!amount){alert('금액을 입력해주세요');return;}
+  expenses.push({id:Date.now().toString(),date:document.getElementById('e_date').value,
+    category:document.getElementById('e_category').value,desc:document.getElementById('e_desc').value.trim(),
+    amount,pay:document.getElementById('e_pay').value,proof:document.getElementById('e_proof').value});
+  save(); closeModal('expenseOverlay'); renderExpenses();
+}
+function deleteExpense(id){
+  if(!confirm('삭제할까요?'))return;
+  expenses=expenses.filter(e=>e.id!==id); save(); renderExpenses();
+}
+
+// ── SETTLE ──
+function renderSettle(){
+  const month=document.getElementById('settle-month').value;
+  const records=[];
+  customers.forEach(c=>(c.history||[]).forEach(h=>{if(h.date&&h.date.startsWith(month)&&h.pay!=='무료')records.push({...h,customerName:c.name});}));
+  const designers=[...new Set(records.map(r=>r.designer||'미지정'))];
+  if(!records.length){document.getElementById('settle-content').innerHTML='<div class="empty"><div class="empty-icon">✂️</div>이번 달 시술 내역이 없어요</div>';return;}
+  document.getElementById('settle-content').innerHTML=designers.map(d=>{
+    const dr=records.filter(r=>(r.designer||'미지정')===d);
+    const total=dr.reduce((s,r)=>s+(r.price||0),0);
+    const half=Math.round(total*0.5);
+    const tax=Math.round(half*0.033);
+    const net=half-tax;
+    return `<div class="card">
+      <div style="font-weight:700;font-size:15px;margin-bottom:0.75rem;">✂️ ${d}</div>
+      <table class="tbl" style="margin-bottom:0.75rem;">
+        ${dr.map(r=>`<tr><td>${r.date}</td><td>${r.customerName}</td><td>${r.service}</td><td style="font-weight:500;">${fmt(r.price||0)}</td></tr>`).join('')}
+      </table>
+      <div style="background:var(--bg);border-radius:var(--radius-sm);padding:0.75rem;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>담당 총 매출</span><span>${fmt(total)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>50% 배분</span><span>${fmt(half)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;color:var(--danger);"><span>3.3% 원천세</span><span>-${fmt(tax)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;font-weight:700;border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span>실지급액</span><span style="color:var(--accent);">${fmt(net)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── EXPORT ──
+function exportCSV(){
+  const month=document.getElementById('sales-month').value||thisMonth();
+  const records=[];
+  customers.forEach(c=>(c.history||[]).forEach(h=>{if(h.date&&h.date.startsWith(month))records.push({...h,customerName:c.name});}));
+  const exps=expenses.filter(e=>e.date&&e.date.startsWith(month));
+  let csv='\uFEFF'+month+' 매출 내역\n날짜,고객명,시술내용,금액,결제방법,디자이너\n';
+  records.forEach(r=>{csv+=`${r.date},${r.customerName},${r.service},${r.pay==='무료'?0:(r.price||0)},${r.pay||''},${r.designer||''}\n`;});
+  csv+='\n'+month+' 지출 내역\n날짜,항목,내용,금액,결제수단,증빙\n';
+  exps.forEach(e=>{csv+=`${e.date},${e.category},${e.desc||''},${e.amount},${e.pay},${e.proof}\n`;});
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`살롱_${month}_매출.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── MODAL ──
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeOnBg(e,id){if(e.target.id===id)closeModal(id);}
+
+// ── RESET ──
+function resetApp(){
+  if(!confirm('모든 데이터를 삭제하고 처음부터 시작할까요?'))return;
+  localStorage.clear(); location.reload();
+}
+
+// ── INIT ──
+load();
+if(salonName){
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('app-logo').innerHTML=`<b>${salonName}</b> <span>고객관리</span>`;
+  document.title=salonName+' 고객관리';
+  initMonths(); renderCustomers(); renderWeek();
+}
+</script>
+</body>
+</html>
